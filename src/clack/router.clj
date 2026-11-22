@@ -1,11 +1,11 @@
 (ns clack.router
   (:require
-   [clack.handler :as c.handler]
    [camel-snake-kebab.core :as csk]
-   [reitit.ring :as ring]
+   [clack.handler :as c.handler]
    [clojure.core.memoize :as memo]
    [muuntaja.core :as muu]
-   [muuntaja.middleware :as muu.middleware]))
+   [muuntaja.middleware :as muu.middleware]
+   [reitit.ring :as ring]))
 
 (def ^:private memoized->camelCaseString
   (memo/lru csk/->camelCaseString {} :lru/threshold 1024))
