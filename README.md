@@ -1,4 +1,8 @@
-# clojure-clack
+<p align="center"><img src="docs/assets/banner.png" alt="clojure-clack: A Clojure web stack on Ring and Jetty for building JSON APIs" width="880"></p>
+<p align="center"><strong>A Clojure web stack on Ring and Jetty for building JSON APIs</strong></p>
+<p align="center"><a href="https://github.com/conao3/clojure-clack/stargazers"><img src="https://img.shields.io/github/stars/conao3/clojure-clack?style=flat" alt="GitHub stars"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/clojure-clack" alt="License"></a></p>
+<p align="center"><a href="#getting-started">Getting Started</a> | <a href="#configuration">Configuration</a> | <a href="#building">Building</a> | <a href="#license">License</a></p>
+<h1>clojure-clack</h1>
 
 A lightweight Clojure web application stack built on Ring and Jetty.
 
