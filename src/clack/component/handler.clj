@@ -5,12 +5,13 @@
    [clack.router :as c.router]
    [com.stuartsierra.component :as component]
    [reitit.ring :as ring]
-   [ring.logger :as m.logger]))
+   [ring.logger :as m.logger]
+   [ring.util.http-response :as res]))
 
 (defn- build-handler []
   (ring/ring-handler
    c.router/router
-   nil
+   (ring/create-default-handler {:not-found (constantly (res/not-found "not found"))})
    {:middleware [m.logger/wrap-with-logger]}))
 
 (defrecord Handler [handler]

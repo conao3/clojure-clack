@@ -7,14 +7,21 @@
    [muuntaja.middleware :as muu.middleware]
    [reitit.ring :as ring]))
 
-(def ^:private memoized->camelCaseString
-  (memo/lru csk/->camelCaseString {} :lru/threshold 1024))
+(defn- camel-case-key [k]
+  (let [camel-name (csk/->camelCaseString k)]
+    (if-let [ns-name (namespace k)]
+      (str ns-name "/" camel-name)
+      camel-name)))
+
+(def ^:private memoized-camel-case-key
+  (memo/lru camel-case-key {} :lru/threshold 1024))
 
 (def ^:private muuntaja-config
   (-> muu/default-options
-      (assoc-in [:formats "appliction/json" :encoder-opts]
-                {:encode-key-fn memoized->camelCaseString})
-      (update :formats #(select-keys % ["application/json"]))
+      (update :formats select-keys ["application/json"])
+      (update-in [:formats "application/json" :encoder]
+                 (fn [[encoder opts]]
+                   [encoder (assoc opts :encode-key-fn memoized-camel-case-key)]))
       muu/create))
 
 (def router

@@ -10,16 +10,16 @@ A lightweight Clojure web application stack built on Ring and Jetty.
 
 clojure-clack provides a structured foundation for building web applications in Clojure. It combines well-established libraries into a cohesive stack:
 
-- **Ring + Jetty9** - HTTP server and request handling
+- **Ring + Jetty** - HTTP server and request handling via `ring-jetty9-adapter`
 - **Reitit** - Fast, data-driven routing
-- **Muuntaja** - Content negotiation and JSON serialization with camelCase key transformation
+- **Muuntaja** - Content negotiation and JSON serialization with camelCase keyword keys
 - **Component** - Lifecycle management for stateful resources
 - **Ring-logger** - Request/response logging middleware
 
 ## Requirements
 
-- Clojure 1.11+
-- Java 11+
+- Clojure CLI (the project pins Clojure 1.12)
+- Java 17 or newer
 
 ## Getting Started
 
@@ -30,17 +30,21 @@ git clone https://github.com/conao3/clojure-clack.git
 cd clojure-clack
 ```
 
-Start the development server:
+Start the server:
 
 ```bash
-clojure -M:dev
+clojure -M -m clack.core
 ```
 
-The server will start on the default port. You can then access the endpoints:
+The default port is 8000. You can then access the endpoints:
 
 - `GET /health` - Health check endpoint
 - `GET /api/hello` - Hello greeting (JSON response)
-- `GET /api/goodbye` - Goodbye greeting (JSON response)
+- `GET /api/goodbye` - Goodbye greeting (plain text)
+
+For an interactive development session, run `clojure -M:dev` and evaluate
+`(start)`, `(stop)`, or `(go)` in the `user` namespace. The REPL helpers use
+the built-in server defaults.
 
 ## Project Structure
 
@@ -61,11 +65,25 @@ src/clack/
 
 ## Configuration
 
-Create a configuration file at `~/.config/clack/config.edn`:
+The command-line entry point loads `~/.config/clack/config.edn` if it exists.
+The file must contain a single EDN map. Set `:server :port` to an integer from
+0 to 65535 (0 chooses an available port), and `:server :host` to the address to
+bind. If omitted, the port defaults to 8000 and Jetty listens on all interfaces.
 
 ```edn
-{:server {:port 3000}}
+{:server {:host "127.0.0.1"
+          :port 3000}}
 ```
+
+Use `--config FILE` to load a different file instead. An explicitly requested
+file must exist; invalid configuration stops startup rather than falling back.
+
+```bash
+clojure -M -m clack.core --config ./config.edn
+```
+
+When embedding Clack, pass the same map to `clack.system/start` and pass the
+returned system to `clack.system/stop`.
 
 ## Running Tests
 
@@ -78,14 +96,16 @@ clojure -M:test
 Build an uberjar for deployment:
 
 ```bash
-clojure -T:build uber
+clojure -T:build uberjar
 ```
 
 Run the uberjar:
 
 ```bash
-java -jar target/clack.jar
+java -jar target/clack-standalone.jar
 ```
+
+The jar accepts the same `--config FILE` option.
 
 ## License
 
