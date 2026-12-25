@@ -27,7 +27,8 @@
 (def router
   (ring/router
    [["/health" {:name ::health :handler c.handler/handler}]
-    ["/api" {:middleware [[muu.middleware/wrap-format muuntaja-config]
+    ["/api" {:middleware [muu.middleware/wrap-exception
+                          [muu.middleware/wrap-format muuntaja-config]
                           muu.middleware/wrap-params]}
      ["/hello" {:name ::hello :handler c.handler/handler}]
      ["/goodbye" {:name ::goodbye :handler c.handler/handler}]]]))

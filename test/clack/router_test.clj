@@ -4,7 +4,10 @@
    [clojure.test :as t]
    [com.stuartsierra.component :as component]
    [jsonista.core :as json]
-   [ring.util.http-response :as res]))
+   [ring.util.http-response :as res])
+  (:import
+   (java.io
+    ByteArrayInputStream)))
 
 (t/deftest route-responses-test
   (let [app (:handler (component/start (handler/map->Handler {})))
@@ -34,3 +37,15 @@
                                  "example/namespacedKey" 2
                                  "keep_this" 3}]}
                    (json/read-value body))))))))
+
+(t/deftest malformed-json-request-test
+  (let [app (:handler (component/start (handler/map->Handler {})))]
+    (doseq [path ["/api/hello" "/api/goodbye"]
+            body ["{bad" "{\"a\":"]]
+      (t/is (= {:status 400
+                :headers {"Content-Type" "text/plain"}
+                :body "Malformed application/json request."}
+               (app {:request-method :post
+                     :uri path
+                     :headers {"content-type" "application/json"}
+                     :body (ByteArrayInputStream. (.getBytes ^String body "UTF-8"))}))))))
