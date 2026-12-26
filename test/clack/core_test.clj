@@ -67,8 +67,14 @@
                   {:server {:port 3000}}
                   {:server {:port 3000}}]
                  @started-with)))
-      (t/testing "The config flag requires exactly one file argument"
-        (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"--config FILE"
-                (sut/-main "--config")))
-        (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"--config FILE"
-                (sut/-main "--config" (.getPath *config-file*) "extra")))))))
+      (t/testing "Invalid arguments never start the server, even with a valid default"
+        (reset! started-with [])
+        (doseq [default [*config-file* (io/file (.getParentFile *config-file*) "missing.edn")]
+                args [["--conf" "missing.edn"]
+                      ["config.edn"]
+                      ["--config"]
+                      ["--config" (.getPath *config-file*) "extra"]]]
+          (with-redefs [sut/config-file-path default]
+            (t/is (thrown-with-msg? clojure.lang.ExceptionInfo #"--config FILE"
+                    (apply sut/-main args)))))
+        (t/is (empty? @started-with))))))

@@ -41,9 +41,9 @@
 
 (defn -main [& args]
   (c.system/start
-   (if (= "--config" (first args))
-     (let [[_ path & extra] args]
-       (when (or (string/blank? path) (seq extra))
+   (if (seq args)
+     (let [[flag path & extra] args]
+       (when (or (not= "--config" flag) (string/blank? path) (seq extra))
          (throw (ex-info "Usage: clack.core [--config FILE]" {})))
        (load-config-edn path))
      (load-default-config))))
