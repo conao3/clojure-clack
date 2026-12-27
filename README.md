@@ -1,112 +1,70 @@
 <p align="center"><img src="docs/assets/banner.png" alt="clack: A Clojure web stack on Ring and Jetty for building JSON APIs" width="880"></p>
 <p align="center"><strong>A Clojure web stack on Ring and Jetty for building JSON APIs</strong></p>
 <p align="center"><a href="https://github.com/conao3/clojure-clack/stargazers"><img src="https://img.shields.io/github/stars/conao3/clojure-clack?style=flat" alt="GitHub stars"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/clojure-clack" alt="License"></a></p>
-<p align="center"><a href="#getting-started">Getting Started</a> | <a href="#configuration">Configuration</a> | <a href="#building">Building</a> | <a href="#license">License</a></p>
-<h1>clack</h1>
+<p align="center"><a href="#quick-start">Quick Start</a> | <a href="#configuration">Configuration</a> | <a href="#capabilities">Capabilities</a> | <a href="#license">License</a></p>
 
-A lightweight Clojure web application stack built on Ring and Jetty.
+Starting a JSON API in Clojure typically requires assembling routing, content negotiation, lifecycle management, Jetty integration, and structured logging across separate libraries. `clack` wires Ring, `ring-jetty9-adapter`, Reitit, Muuntaja, Component, `ring-logger`, and Unilog into a runnable HTTP service with camelCase JSON serialization and EDN configuration.
 
-## Overview
+## Quick Start
 
-clojure-clack provides a structured foundation for building web applications in Clojure. It combines well-established libraries into a cohesive stack:
-
-- **Ring + Jetty** - HTTP server and request handling via `ring-jetty9-adapter`
-- **Reitit** - Fast, data-driven routing
-- **Muuntaja** - Content negotiation and JSON serialization with camelCase keyword keys
-- **Component** - Lifecycle management for stateful resources
-- **Ring-logger** - Request/response logging middleware
-
-## Requirements
-
-- Clojure CLI (the project pins Clojure 1.12)
-- Java 17 or newer
-
-## Getting Started
-
-Clone the repository:
+Clone the repository and start the server with the Clojure CLI:
 
 ```bash
 git clone https://github.com/conao3/clojure-clack.git
 cd clojure-clack
-```
-
-Start the server:
-
-```bash
 clojure -M -m clack.core
 ```
 
-The default port is 8000. You can then access the endpoints:
+For interactive development, open a REPL with the `:dev` alias and control the Component system directly:
 
-- `GET /health` - Health check endpoint
-- `GET /api/hello` - Hello greeting (JSON response)
-- `GET /api/goodbye` - Goodbye greeting (plain text)
-
-For an interactive development session, run `clojure -M:dev` and evaluate
-`(start)`, `(stop)`, or `(go)` in the `user` namespace. The REPL helpers use
-the built-in server defaults.
-
-## Project Structure
-
+```bash
+clojure -M:dev
 ```
-src/clack/
-  core.clj           # Application entry point
-  system.clj         # Component system definition
-  router.clj         # Route definitions and middleware
-  handler.clj        # Multimethod-based request handlers
-  component/
-    handler.clj      # Handler component
-    server.clj       # Jetty server component
-  handler/
-    health.clj       # Health check handler
-    api/
-      greeting.clj   # API greeting handlers
+
+```clojure
+(start) ; start the HTTP server
+(stop)  ; stop the HTTP server
+(go)    ; reload and restart
+```
+
+Query the built-in endpoints once the server is listening on port `8000`:
+
+```bash
+curl -s http://localhost:8000/health
+# {"status":"ok"}
+
+curl -s http://localhost:8000/api/hello
+# {"message":"hello"}
+
+curl -s http://localhost:8000/api/goodbye
+# {"message":"goodbye"}
 ```
 
 ## Configuration
 
-The command-line entry point loads `~/.config/clack/config.edn` if it exists.
-The file must contain a single EDN map. Set `:server :port` to an integer from
-0 to 65535 (0 chooses an available port), and `:server :host` to the address to
-bind. If omitted, the port defaults to 8000 and Jetty listens on all interfaces.
+`clack` reads `~/.config/clack/config.edn` by default and falls back to port `8000`:
 
 ```edn
-{:server {:host "127.0.0.1"
-          :port 3000}}
+{:server {:host "0.0.0.0"
+          :port 8000}}
 ```
 
-Use `--config FILE` to load a different file instead. An explicitly requested
-file must exist; invalid configuration stops startup rather than falling back.
+Pass `--config FILE` to load settings from another path:
 
 ```bash
-clojure -M -m clack.core --config ./config.edn
+clojure -M -m clack.core --config /path/to/config.edn
 ```
 
-When embedding Clack, pass the same map to `clack.system/start` and pass the
-returned system to `clack.system/stop`.
+## Capabilities
 
-## Running Tests
-
-```bash
-clojure -M:test
-```
-
-## Building
-
-Build an uberjar for deployment:
-
-```bash
-clojure -T:build uberjar
-```
-
-Run the uberjar:
-
-```bash
-java -jar target/clack-standalone.jar
-```
-
-The jar accepts the same `--config FILE` option.
+- **HTTP server**: Ring paired with Jetty via `ring-jetty9-adapter`.
+- **Routing and JSON**: Reitit routing (`GET /health`, `GET /api/hello`, `GET /api/goodbye`) with Muuntaja encoding and decoding using camelCase JSON keys.
+- **Lifecycle and logging**: Component system lifecycle paired with `ring-logger` request logging and Unilog configuration.
+- **Packaging and testing**:
+  - Run tests: `clojure -M:test`
+  - Build uberjar: `clojure -T:build uberjar` (produces `target/clack-standalone.jar`)
+  - Run uberjar: `java -jar target/clack-standalone.jar`
 
 ## License
 
-Apache-2.0
+Copyright conao3. Licensed under the [Apache License 2.0](LICENSE).
