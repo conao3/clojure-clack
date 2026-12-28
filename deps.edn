@@ -8,7 +8,7 @@
   metosin/reitit {:mvn/version "0.11.0"}
   metosin/ring-http-response {:mvn/version "0.9.5"}
   ring-logger/ring-logger {:mvn/version "1.1.1"}
-  metosin/muuntaja {:mvn/version "0.6.12"}
+  metosin/muuntaja {:mvn/version "0.7.0"}
   camel-snake-kebab/camel-snake-kebab {:mvn/version "0.4.3"}
   org.clojure/core.memoize {:mvn/version "1.2.281"}}
 

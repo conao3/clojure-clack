@@ -27,8 +27,8 @@ jobs:
           java-version: '21'
       - uses: DeLaGuardo/setup-clojure@13.8.0
         with:
-          cli: '1.12.0.1530'
-          clj-kondo: '2026.12.01'
+          cli: '1.12.8.1691'
+          clj-kondo: '2026.12.07'
       - name: Run tests
         run: make test
       - name: Lint
